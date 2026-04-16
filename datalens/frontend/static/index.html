@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataLens — Analisi CSV Locale</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1 class="logo">DataLens</h1>
+            <span class="subtitle">Analisi e Data Cleaning — CSV Locale</span>
+        </div>
+    </header>
+
+    <nav id="tabs">
+        <button class="tab active" data-tab="upload">Caricamento</button>
+        <button class="tab" data-tab="datasets">Dataset</button>
+        <button class="tab" data-tab="preview">Anteprima</button>
+        <button class="tab" data-tab="analysis">Analisi</button>
+        <button class="tab" data-tab="query">Query</button>
+    </nav>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <main id="app">
+
+        <!-- Tab: Caricamento -->
+        <section id="tab-upload" class="tab-content active">
+            <div class="upload-zone" id="drop-zone">
+                <div class="upload-icon">&#128206;</div>
+                <p>Trascina un file CSV qui</p>
+                <p class="upload-or">oppure</p>
+                <label class="btn btn-primary">
+                    Scegli file
+                    <input type="file" id="file-input" accept=".csv" hidden>
+                </label>
+                <p class="upload-hint">Formato accettato: CSV — Max 100 MB</p>
+            </div>
+            <div id="upload-progress" class="hidden">
+                <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                <p id="upload-status">Caricamento in corso...</p>
+            </div>
+        </section>
+
+        <!-- Tab: Dataset -->
+        <section id="tab-datasets" class="tab-content">
+            <h2>Dataset Disponibili</h2>
+            <div id="datasets-list" class="card-grid"></div>
+        </section>
+
+        <!-- Tab: Anteprima -->
+        <section id="tab-preview" class="tab-content">
+            <div id="preview-placeholder" class="placeholder">
+                <p>Seleziona un dataset dalla tab "Dataset" per visualizzarne l'anteprima.</p>
+            </div>
+            <div id="preview-content" class="hidden">
+                <div class="preview-header">
+                    <h2 id="preview-title"></h2>
+                    <div class="pagination" id="preview-pagination"></div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="preview-table"></table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab: Analisi -->
+        <section id="tab-analysis" class="tab-content">
+            <div id="analysis-placeholder" class="placeholder">
+                <p>Seleziona un dataset dalla tab "Dataset" per analizzarlo.</p>
+            </div>
+            <div id="analysis-content" class="hidden">
+
+                <!-- Header + sub-nav -->
+                <div class="analysis-header">
+                    <h2 id="analysis-title"></h2>
+                    <div class="analysis-tabs">
+                        <button class="sub-tab active" data-subtab="overview">Panoramica</button>
+                        <button class="sub-tab" data-subtab="stats">Statistiche</button>
+                        <button class="sub-tab" data-subtab="valuecounts">Value Counts</button>
+                    </div>
+                </div>
+
+                <!-- Sub-tab: Panoramica -->
+                <div id="subtab-overview" class="subtab-content active">
+                    <!-- KPI cards row -->
+                    <div id="overview-kpis" class="kpi-row"></div>
+
+                    <!-- Missing values chart -->
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title">Valori Mancanti per Colonna</span>
+                            <span class="chart-card-hint">% di null per colonna</span>
+                        </div>
+                        <div class="chart-container chart-container--horizontal">
+                            <canvas id="chart-missing"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Column type distribution -->
+                    <div class="charts-row">
+                        <div class="chart-card chart-card--half">
+                            <div class="chart-card-header">
+                                <span class="chart-card-title">Tipi di Colonne</span>
+                            </div>
+                            <div class="chart-container chart-container--small">
+                                <canvas id="chart-dtypes"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card chart-card--half">
+                            <div class="chart-card-header">
+                                <span class="chart-card-title">Completezza Dati</span>
+                                <span class="chart-card-hint">% celle non null</span>
+                            </div>
+                            <div class="chart-container chart-container--small">
+                                <canvas id="chart-completeness"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sub-tab: Statistiche -->
+                <div id="subtab-stats" class="subtab-content">
+                    <div id="stats-container"></div>
+                </div>
+
+                <!-- Sub-tab: Value Counts -->
+                <div id="subtab-valuecounts" class="subtab-content">
+                    <div class="vc-controls">
+                        <label>Colonna:
+                            <select id="vc-column-select"></select>
+                        </label>
+                        <label>Top:
+                            <select id="vc-topn-select">
+                                <option value="10">10</option>
+                                <option value="20" selected>20</option>
+                                <option value="50">50</option>
+                            </select>
+                        </label>
+                        <button class="btn btn-small btn-primary" id="vc-load-btn">Visualizza</button>
+                    </div>
+                    <div class="chart-card" id="vc-chart-card" style="display:none">
+                        <div class="chart-card-header">
+                            <span class="chart-card-title" id="vc-chart-title"></span>
+                            <span class="chart-card-hint" id="vc-chart-hint"></span>
+                        </div>
+                        <div class="chart-container chart-container--horizontal" id="vc-chart-container">
+                            <canvas id="chart-valuecounts"></canvas>
+                        </div>
+                    </div>
+                    <div id="vc-table-container"></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Tab: Query -->
+        <section id="tab-query" class="tab-content">
+            <div id="query-placeholder" class="placeholder">
+                <p>Seleziona un dataset dalla tab "Dataset" per eseguire query.</p>
+            </div>
+            <div id="query-content" class="hidden">
+                <h2 id="query-title"></h2>
+
+                <div class="query-section">
+                    <h3>Filtri</h3>
+                    <div id="filter-conditions"></div>
+                    <button class="btn btn-small" id="add-filter-btn">+ Aggiungi condizione</button>
+                    <div class="filter-options">
+                        <label>Logica: <select id="filter-logic">
+                            <option value="and">AND</option>
+                            <option value="or">OR</option>
+                        </select></label>
+                    </div>
+                    <button class="btn btn-primary" id="run-filter-btn">Esegui Filtro</button>
+                </div>
+
+                <div class="query-section">
+                    <h3>Ordinamento</h3>
+                    <div id="sort-columns"></div>
+                    <button class="btn btn-small" id="add-sort-btn">+ Aggiungi colonna</button>
+                    <button class="btn btn-primary" id="run-sort-btn">Esegui Ordinamento</button>
+                </div>
+
+                <div id="query-results" class="hidden">
+                    <h3>Risultati</h3>
+                    <div class="pagination" id="query-pagination"></div>
+                    <div class="table-wrapper">
+                        <table id="query-table"></table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>DataLens v0.1.0 — Analisi CSV locale</p>
+    </footer>
+
+    <script src="/chart.min.js"></script>
+    <script src="/app.js"></script>
+</body>
+</html>
