@@ -40,3 +40,68 @@ desktop.ini
 # === Variabili d'ambiente locali ===
 .env.local
 .env.*.local
+
+# ==========================
+# Secrets / environment
+# ==========================
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+secrets.*
+credentials.*
+config.local.*
+*.local
+
+# ==========================
+# Node / JS
+# ==========================
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+.cache/
+coverage/
+.pnpm-store/
+
+# ==========================
+# Python
+# ==========================
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ==========================
+# Java / Gradle / Maven
+# ==========================
+target/
+.gradle/
+build/
+
+# ==========================
+# .NET
+# ==========================
+bin/
+obj/
+
+# ==========================
+# IDE / OS
+# ==========================
+.vscode/*
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# ==========================
+# Logs
+# ==========================
+*.log
+logs/
